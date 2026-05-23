@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seu Nome — Criação de Sites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:ital,wght@0,300;0,400;1,300&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --border: #1f1f1f;
+    --text: #e8e4dc;
+    --muted: #6b6560;
+    --accent: #6d00d3;
+    --accent-dim: #6d00d3;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    font-size: 16px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 48px;
+    background: rgba(10,10,10,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .logo span { color: var(--accent); }
+
+  nav a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+
+  nav a:hover { color: var(--accent); }
+  nav ul { list-style: none; display: flex; gap: 36px; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 0 48px 80px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-bg-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(100px, 22vw, 260px);
+    font-weight: 800;
+    color: transparent;
+    -webkit-text-stroke: 1px #1a1a1a;
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+    letter-spacing: -0.04em;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 32px;
+    width: fit-content;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s forwards;
+  }
+
+  .hero-tag::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 8vw, 96px);
+    font-weight: 800;
+    line-height: 1.0;
+    letter-spacing: -0.03em;
+    max-width: 900px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.4s forwards;
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 400;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .hero-desc {
+    margin-top: 28px;
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 480px;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.6s forwards;
+  }
+
+  .hero-cta {
+    margin-top: 44px;
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s 0.8s forwards;
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #0a0a0a;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    letter-spacing: 0.02em;
+    padding: 14px 28px;
+    border-radius: 100px;
+    text-decoration: none;
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .btn-primary:hover { transform: scale(1.03); background: var(--accent-dim); }
+
+  .btn-ghost {
+    color: var(--muted);
+    font-size: 14px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+  }
+
+  .btn-ghost:hover { color: var(--text); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SERVICES */
+  section { padding: 100px 48px; }
+
+  .section-label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+  }
+
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin-bottom: 60px;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .service-card {
+    background: var(--surface);
+    padding: 36px 32px;
+    transition: background 0.2s;
+  }
+
+  .service-card:hover { background: #161616; }
+
+  .service-icon {
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    margin-bottom: 20px;
+  }
+
+  .service-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .service-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+  .service-price {
+    margin-top: 20px;
+    font-family: 'Syne', sans-serif;
+    font-size: 22px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+
+  .service-price span { font-size: 13px; color: var(--muted); font-family: 'DM Sans', sans-serif; font-weight: 300; }
+
+  /* PORTFOLIO */
+  .portfolio-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+
+  .portfolio-card {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--surface);
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .portfolio-card:hover { transform: translateY(-4px); border-color: var(--accent); }
+
+  .portfolio-thumb {
+    height: 180px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .portfolio-thumb.green  { background: linear-gradient(135deg, #0d1f0d, #1a3d1a); }
+  .portfolio-thumb.blue   { background: linear-gradient(135deg, #0d1220, #1a2540); }
+  .portfolio-thumb.amber  { background: linear-gradient(135deg, #1f1400, #3d2a00); }
+
+  .portfolio-info { padding: 20px; }
+  .portfolio-info h3 { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+  .portfolio-info p { font-size: 13px; color: var(--muted); }
+
+  .portfolio-tag {
+    display: inline-block;
+    margin-top: 12px;
+    background: var(--border);
+    color: var(--muted);
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: center;
+  }
+
+  .about-text p { color: var(--muted); margin-bottom: 16px; }
+
+  .skills-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 28px;
+  }
+
+  .skill-tag {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-size: 13px;
+    color: var(--text);
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .skill-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 24px;
+  }
+
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .stat-label { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+  /* CONTACT */
+  .contact-inner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 64px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .contact-inner::before {
+    content: '';
+    position: absolute;
+    top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(200,245,100,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .contact-inner h2 { margin-bottom: 16px; }
+  .contact-inner p { color: var(--muted); max-width: 400px; margin: 0 auto 36px; }
+
+  .contact-links {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 14px;
+    padding: 10px 20px;
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    transition: border-color 0.2s, color 0.2s;
+  }
+
+  .contact-link:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* FOOTER */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    nav ul { display: none; }
+    .hero { padding: 0 24px 60px; }
+    section { padding: 70px 24px; }
+    .about-grid { grid-template-columns: 1fr; gap: 40px; }
+    .contact-inner { padding: 40px 24px; }
+    footer { flex-direction: column; gap: 8px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="#" class="logo">Cristian<span>.</span>Sync</a>
+  <ul>
+    <li><a href="#servicos">Serviços</a></li>
+    <li><a href="#portfolio">Portfólio</a></li>
+    <li><a href="#sobre">Sobre</a></li>
+    <li><a href="#contato">Contato</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-bg-text">WEB</div>
+  <div class="hero-tag">Disponível para projetos</div>
+  <h1>Sites que vendem<br><em>de verdade.</em></h1>
+  <p class="hero-desc">Criação de sites profissionais para pequenos negócios. Rápido, bonito e sem complicação.</p>
+  <div class="hero-cta">
+    <a href="#contato" class="btn-primary">Solicitar orçamento →</a>
+    <a href="#portfolio" class="btn-ghost">Ver trabalhos ↓</a>
+  </div>
+</section>
+
+<section id="servicos">
+  <p class="section-label">O que ofereço</p>
+  <h2>Serviços simples,<br>resultado real.</h2>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="service-icon">🖥️</div>
+      <h3>Site institucional</h3>
+      <p>Página profissional com informações do seu negócio, serviços e contato. Pronto em até 5 dias.</p>
+      <div class="service-price">R$250 <span>/ único</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🛍️</div>
+      <h3>Landing page</h3>
+      <p>Página focada em converter visitantes em clientes. Ideal para campanhas e lançamentos.</p>
+      <div class="service-price">R$500 <span>/ único</span></div>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🔧</div>
+      <h3>Manutenção mensal</h3>
+      <p>Atualizações de conteúdo, ajustes e suporte contínuo para seu site funcionar sempre bem.</p>
+      <div class="service-price">R$100 <span>/ mês</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="portfolio" style="padding-top:0">
+  <p class="section-label">Trabalhos recentes</p>
+  <h2>Alguns projetos<br>entregues.</h2>
+  <div class="portfolio-grid">
+    <div class="portfolio-card">
+      <div class="portfolio-thumb green">🌿</div>
+      <div class="portfolio-info">
+        <h3>Salão Bella Forma</h3>
+        <p>Site institucional com agenda e galeria de fotos para salão de beleza.</p>
+        <span class="portfolio-tag">HTML/CSS</span>
+      </div>
+    </div>
+    <div class="portfolio-card">
+      <div class="portfolio-thumb blue">⚙️</div>
+      <div class="portfolio-info">
+        <h3>Oficina do Zé</h3>
+        <p>Landing page com formulário de orçamento para mecânica automotiva.</p>
+        <span class="portfolio-tag">HTML/CSS/JS</span>
+      </div>
+    </div>
+    <div class="portfolio-card">
+      <div class="portfolio-thumb amber">🍕</div>
+      <div class="portfolio-info">
+        <h3>Pizzaria Napoli</h3>
+        <p>Cardápio digital com link para WhatsApp e integração com Google Maps.</p>
+        <span class="portfolio-tag">HTML/CSS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="sobre" style="padding-top:0">
+  <p class="section-label">Quem faz</p>
+  <h2>Desenvolvedor<br>que entrega.</h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>Olá! Me chamo <strong>Cristian</strong> e trabalho criando sites para pequenos negócios que precisam de presença digital, mas não querem pagar caro por isso.</p>
+      <p>Sem agência no meio, sem burocracia. Você fala comigo diretamente e recebe o site pronto e funcionando.</p>
+      <div class="skills-list">
+        <span class="skill-tag">HTML & CSS</span>
+        <span class="skill-tag">JavaScript</span>
+        <span class="skill-tag">Responsivo</span>
+        <span class="skill-tag">SEO básico</span>
+        <span class="skill-tag">Google Analytics</span>
+        <span class="skill-tag">WhatsApp integrado</span>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num">3</div>
+        <div class="stat-label">Projetos entregues</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">5d</div>
+        <div class="stat-label">Prazo médio de entrega</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Clientes satisfeitos</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">∞</div>
+        <div class="stat-label">Revisões incluídas</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contato">
+  <div class="contact-inner">
+    <p class="section-label">Vamos conversar</p>
+    <h2>Pronto para ter<br>seu site no ar?</h2>
+    <p>Me manda uma mensagem e eu respondo em até 24 horas com um orçamento sem compromisso.</p>
+    <div class="contact-links">
+      <a href="https://wa.me/5571982423872" class="contact-link">📱 WhatsApp</a>
+      <a href="thesync.off@gmail.com" class="contact-link">✉️ E-mail</a>
+      <a href="https://instagram.com/syncoff.dev" class="contact-link">📸 Instagram</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2026 Cristian Sync</span>
+  <span>Portfolio Simples</span>
+</footer>
+
+</body>
+</html>
